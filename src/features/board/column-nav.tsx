@@ -21,14 +21,14 @@ export function ColumnNav({ counts }: ColumnNavProps) {
   return (
     <nav
       aria-label="Jump to column"
-      className="sticky top-0 z-10 flex gap-2 border-b bg-background px-4 py-2 md:hidden"
+      className="sticky top-0 z-10 flex flex-wrap gap-2 border-b bg-background px-4 py-2 md:hidden"
     >
       {statuses.map((status) => (
         <Button
           key={status}
           variant="outline"
           size="lg"
-          className="flex-auto"
+          className="flex-auto px-1.5"
           aria-label={`Go to ${statusNames[status]}, ${counts[status]} ${counts[status] === 1 ? 'task' : 'tasks'}`}
           onClick={() => {
             jumpTo(status);

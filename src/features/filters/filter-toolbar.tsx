@@ -46,7 +46,7 @@ function FilterSelect({ label, items, value, onChoose }: FilterSelectProps) {
     <Select items={items} value={value} onValueChange={onChoose}>
       <SelectTrigger
         aria-label={`${label}: ${chosen?.label ?? value}`}
-        className="flex-1 md:w-36 md:flex-none"
+        className="flex-1 md:min-w-36 md:flex-none"
       >
         <SelectValue />
       </SelectTrigger>
