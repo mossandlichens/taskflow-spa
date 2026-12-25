@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import {
   countTests,
   type DashboardTest,
@@ -31,12 +33,28 @@ export function formatTime(milliseconds: number): string {
   return `${Math.floor(whole / 60)} min ${whole % 60} s`;
 }
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Europe/Berlin',
-});
-const formatDate = (date: string) => `${dateFormat.format(new Date(date))} (Berlin)`;
+const dateParts = {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZoneName: 'short',
+} as const;
+const utcFormat = new Intl.DateTimeFormat('en-GB', { ...dateParts, timeZone: 'UTC' });
+
+/** Shows UTC until the script below changes it to the time zone of the reader. */
+const formatDate = (date: string) =>
+  html`<time datetime="${date}">${utcFormat.format(new Date(date))}</time>`;
+
+const localTimes = `
+const format = new Intl.DateTimeFormat('en-GB', ${JSON.stringify(dateParts)});
+for (const time of document.querySelectorAll('time')) {
+  time.textContent = format.format(new Date(time.dateTime));
+}
+`;
+// The page may run this one script and no other.
+const scriptHash = createHash('sha256').update(localTimes).digest('base64');
 
 const result = (kind: keyof typeof words) =>
   html`<span class="result ${kind}"
@@ -192,7 +210,7 @@ export function dashboardPage({ history, repository, tokens, style }: Dashboard)
       <meta name="color-scheme" content="light dark" />
       <meta
         http-equiv="Content-Security-Policy"
-        content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${scriptHash}'; img-src data:"
       />
       <title>${words[outcome].word}: TaskFlow end-to-end tests</title>
       <link rel="icon" href="data:," />
@@ -239,6 +257,7 @@ export function dashboardPage({ history, repository, tokens, style }: Dashboard)
             : ''
         }
       </main>
+      ${{ html: `<script>${localTimes}</script>` }}
     </body>
   </html>`;
   return `<!doctype html>\n${page.html}\n`;
