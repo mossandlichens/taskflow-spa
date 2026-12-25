@@ -6,6 +6,22 @@
     <meta name="description" content="A Kanban board that keeps your tasks in your own browser." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>TaskFlow</title>
+    <script>
+      // Sets the theme before the page first draws, so that the wrong one never flashes. The theme store
+      // reads the same key once the app has loaded.
+      (() => {
+        let theme = 'system';
+        try {
+          theme = JSON.parse(localStorage.getItem('taskflow.theme'));
+        } catch {
+          // Blocked storage or a damaged value: follow the device.
+        }
+        const isDark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

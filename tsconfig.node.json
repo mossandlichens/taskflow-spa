@@ -3,7 +3,9 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node"],
+    "types": ["node", "vite/client"],
+    "jsx": "react-jsx",
+    "paths": { "@/*": ["./src/*"] },
     "allowImportingTsExtensions": true
   },
   "include": ["*.config.ts", "e2e", "scripts", ".claude/hooks"]

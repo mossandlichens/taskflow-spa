@@ -1,25 +1,80 @@
 # TaskFlow
 
-A single-page Kanban board that runs entirely in the browser: no server, no accounts, and all data stays on
-the user's device.
+A single-page Kanban board that runs entirely in the browser. There is no server, no account and no network
+request. All data stays on the user's device.
 
-**The app is not built yet.** This repository holds the project setup, the checks, and the specs of what will
-be built. The full README comes with the app.
+![The TaskFlow board with sample tasks in To Do, In Progress and Done](docs/screenshots/TAS-28-board.png)
 
-## Set up
+## What it does
+
+- Create, edit and delete tasks, each with a title, description, priority, due date and status.
+- Drag cards between and inside columns with a mouse, a finger or the keyboard. The Status field moves a task
+  without dragging.
+- Search titles and descriptions, and filter by priority and due date.
+- Show what is overdue or due today, in the user's own time zone.
+- Choose a light or dark theme, or follow the device.
+- Keep the board after a reload, and keep open tabs in step.
+- Recover from damaged data, and warn when the browser cannot save.
+
+## Start
 
 Needs Node 22.22.2 or later in the 22 line, or 24.15 or later in the 24 line.
 
 ```sh
 npm install
-npx playwright install chromium   # once, for the end-to-end tests
 npm run dev
 ```
 
-## Where to look
+The first visit shows sample tasks. They are saved with the first change.
 
-| Question                                  | Answer                                   |
-| ----------------------------------------- | ---------------------------------------- |
-| What will the app do, and what proves it? | [`openspec/changes`](openspec/changes)   |
-| How is code written here?                 | [`AGENTS.md`](AGENTS.md)                 |
-| Which checks run on a pull request?       | [`.github/workflows`](.github/workflows) |
+To build the app, run `npm run build`. The `dist` folder can be put on any static web host. It has to be at
+the root of its address.
+
+## Move a card by keyboard
+
+1. Press Tab until the handle of the card has the focus.
+2. Press Space to pick the card up.
+3. Press the up and down arrows to change its position, and the left and right arrows to change its column.
+4. Press Space to drop it, or Escape to put it back.
+
+Each step is announced to screen readers.
+
+## How it is built
+
+React 19, TypeScript, Vite, Tailwind CSS 4, shadcn on Base UI, Zustand, Zod and dnd-kit.
+
+```text
+src/app/              App shell and error boundary
+src/features/tasks/   Task schemas, rules, card, form and sample tasks
+src/features/board/   Board store, saved format, columns, dialogs and dragging
+src/features/filters/ Filter rules, store and toolbar
+src/features/theme/   Theme store and menu
+src/components/ui/    shadcn components
+src/lib/              Safe storage, dates and shared hooks
+```
+
+- **Rules are plain functions.** They take a board and return a new one. React, storage and dragging are thin
+  layers around them, so the rules are tested without a browser.
+- **Zod schemas give the types** and check everything that comes from storage or a form.
+- **A task's status is the column that lists it,** so the two can never disagree.
+- **The saved board has a version number.** An older board is upgraded when it is opened. A board that cannot
+  be read is backed up in the browser, and the user is told.
+
+[`AGENTS.md`](AGENTS.md) has the full set of patterns and rules.
+
+## Tests
+
+```sh
+npm test                          # unit and component tests
+npx playwright install chromium   # once, for the end-to-end tests
+npm run test:e2e                  # end-to-end tests on the built app
+```
+
+[`openspec/specs`](openspec/specs) describes what the app does, as scenarios. Each scenario names the tests that
+prove it, and a check compares the two.
+
+## Limits
+
+- The board lives in one browser on one device. Clearing the browser's data deletes it.
+- When two tabs change the board, the last save wins.
+- The end-to-end tests run in Chromium only.

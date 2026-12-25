@@ -130,6 +130,10 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    @apply font-sans scheme-light;
+  }
+  /* The browser draws the date picker and the scrollbars, so it has to know the theme too. */
+  html.dark {
+    @apply scheme-dark;
   }
 }
