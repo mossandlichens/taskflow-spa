@@ -62,6 +62,17 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run test:e2e
         if: ${{ !cancelled() }}
+      - name: Show the end-to-end results on the page of this run
+        run: node scripts/summarize-end-to-end.ts >> "$GITHUB_STEP_SUMMARY"
+        if: ${{ !cancelled() }}
+      # The dashboard is built from this file, in a workflow of its own.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: end-to-end-results
+          path: test-results/playwright.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Compare the results with the specs
         run: npm run check:tests
         if: ${{ !cancelled() }}

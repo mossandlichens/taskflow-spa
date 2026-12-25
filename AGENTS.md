@@ -52,7 +52,7 @@ src/test/             Test setup and builders
 e2e/                  Playwright tests, one file for each feature
 docs/screenshots/     Pictures shown in pull requests and the README
 openspec/             What the app does now, and changes that are agreed but not finished
-scripts/              Checks that link specs, tests, commits and issues, and test the Docker image
+scripts/              Checks that link specs, tests, commits and issues, and the test dashboard
 docker/               Settings of the web server in the Docker image
 ```
 
