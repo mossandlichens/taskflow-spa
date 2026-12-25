@@ -12,6 +12,7 @@ import {
   drop,
   handleOf,
   pickUp,
+  pickUpByKey,
   swipe,
 } from './support/dragging';
 
@@ -64,7 +65,7 @@ test('E2E-13 changes nothing when a drag is given up', async ({ page }) => {
   await dragTo(page, await centreOfColumn(page, 'done'));
   await dragTo(page, await centreOf(page.getByRole('heading', { name: 'TaskFlow' })));
   await expect(announcement(page)).toHaveText('Task 1 is not over a column.');
-  await page.mouse.up();
+  await drop(page, 'Task 1');
   await expect(announcement(page)).toHaveText('Move cancelled. Task 1 is back where it was.');
   await expectColumns(page, smallColumns);
 
@@ -112,8 +113,7 @@ test('E2E-15 reorders a column and keeps the new order', async ({ page }) => {
 test('E2E-16 moves a card by keyboard and announces each step', async ({ page }) => {
   await openBoard(page, smallBoard);
 
-  await handleOf(page, 'Task 2').focus();
-  await page.keyboard.press('Space');
+  await pickUpByKey(page, 'Task 2');
   await expect(announcement(page)).toHaveText('Picked up Task 2 in To Do, position 2 of 3.');
   await page.keyboard.press('ArrowRight');
   await expect(announcement(page)).toHaveText('Task 2 moved to In Progress, position 2 of 3.');
@@ -140,9 +140,7 @@ test('E2E-16 moves a card by keyboard and announces each step', async ({ page })
 test('E2E-17 puts a card back when a move by keyboard is cancelled', async ({ page }) => {
   await openBoard(page, smallBoard);
 
-  await handleOf(page, 'Task 2').focus();
-  await page.keyboard.press('Space');
-  await expect(announcement(page)).toContainText('Picked up Task 2');
+  await pickUpByKey(page, 'Task 2');
   await page.keyboard.press('ArrowRight');
   await expect(announcement(page)).toContainText('moved to In Progress');
   await page.keyboard.press('Escape');

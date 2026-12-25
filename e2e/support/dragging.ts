@@ -37,11 +37,21 @@ export async function pickUp(page: Page, title: string) {
   await expect(announcement(page)).toContainText(title);
 }
 
+/** Picks a card up with the keyboard. */
+export async function pickUpByKey(page: Page, title: string) {
+  await handleOf(page, title).focus();
+  await page.keyboard.press('Space');
+  await expect(announcement(page)).toContainText(`Picked up ${title}`);
+  // dnd-kit announces the card first, and listens for the arrow keys from a timer it has already set.
+  // This timer comes after that one. A person cannot press a key in between, but a test can.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
+}
+
 export async function dragTo(page: Page, point: Point) {
   await page.mouse.move(point.x, point.y, { steps: 10 });
 }
 
-/** Lets go of a card, and waits until it has settled in its place. */
+/** Lets go of a card, and waits until it has settled in its place. Until then the other cards move too. */
 export async function drop(page: Page, title: string) {
   await page.mouse.up();
   // While the held copy slides into place, the title is on the page twice.
