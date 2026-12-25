@@ -25,6 +25,12 @@ const stopped: Run = { ...info, id: 1008, number: 8, kind: 'stopped' };
 const page = (...history: Run[]) =>
   dashboardPage({ history, repository: 'mossandlichens/taskflow-spa', tokens: '', style: '' });
 
+test('shows its name, as the heading and in the browser tab', () => {
+  const text = page(finished(passed));
+  expect(text).toContain('<h1>TaskFlow E2E Dashboard</h1>');
+  expect(text).toContain('<title>Passed: TaskFlow E2E Dashboard</title>');
+});
+
 test('names the result and links to the run and its commit', () => {
   const text = page(finished(passed));
   expect(text).toContain('All end-to-end tests passed');
