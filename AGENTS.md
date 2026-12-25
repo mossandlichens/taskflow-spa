@@ -107,6 +107,7 @@ Standards for each area are in `.claude/rules/`. Read the ones that match the fi
   never the name of a tool.
 - **Every pull request has a screenshot** in its description: the running app, or the passing checks when
   nothing is on screen. A check refuses one without. The files live in `docs/screenshots/`.
+  If a tool saves such a picture as a link, a workflow turns it back into a picture.
 - A pull request names its issues. If it changes app code, it also has a line `Spec: name-of-the-change`,
   or `No spec needed: ` with the reason.
 - This repository is public. Write issue keys here, never text from Jira or Confluence.

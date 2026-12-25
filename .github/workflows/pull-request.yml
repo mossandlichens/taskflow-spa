@@ -25,11 +25,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # A screenshot is linked by its commit, which can be any commit of the branch.
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - name: Remove lines that credit a tool
+      - name: Remove lines that credit a tool, and restore screenshots
         env:
           GH_TOKEN: ${{ github.token }}
           PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
@@ -37,10 +38,10 @@ jobs:
           gh api "$PULL" --jq '.body // ""' > before.md
           PR_BODY="$(cat before.md)" node scripts/clean-description.ts > after.md
           if [ "$(cat before.md)" = "$(cat after.md)" ]; then
-            echo "Nothing to remove."
+            echo "Nothing to change."
           else
             gh api -X PATCH "$PULL" -F body=@after.md --silent
-            echo "Removed a line that credits a tool."
+            echo "Cleaned the description."
           fi
 
   pull-request:

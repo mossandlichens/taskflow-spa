@@ -80,7 +80,8 @@ fixed, and what is still open or was not checked. If you fixed anything, go back
 
 Then read the description again on GitHub:
 
-- The pictures load, and none was turned into plain text when the description was saved.
+- The pictures load. Some tools save a picture as a link. The "Clean the description" job turns it back,
+  if the picture is committed in `docs/screenshots/` and linked by its full commit.
 - No line credits a tool. Some tools add one by themselves each time the description is saved. The "Clean
   the description" job removes it, so wait for that job before you read.
 - The branch is named after its issue, such as `feature/TAS-33-delete-a-task`.
