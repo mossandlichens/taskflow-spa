@@ -3,12 +3,14 @@ import { expect, type Locator, test } from '@playwright/test';
 import { buildBoard, buildTask } from '@/test/builders';
 
 import {
+  boardKey,
   cardOf,
   choose,
   createTask,
   expectColumns,
   openBoard,
   openTask,
+  putInStorage,
   saveDialog,
   setDay,
   titlesIn,
@@ -190,4 +192,32 @@ test('E2E-07 keeps the focus in the form when a message had it', async ({ page }
 
   await expect(page.getByLabel('Title')).toHaveValue('Task 2');
   await expect(page.getByLabel('Title')).toBeFocused();
+});
+
+test('E2E-07 leaves a lasting message with Tab, and returns the focus when it closes', async ({
+  page,
+}) => {
+  await putInStorage(page.context(), { [boardKey]: 'damaged' });
+  await page.goto('/');
+  const lastFilter = page.getByRole('combobox', { name: /^Filter by due date/ });
+  const close = page.getByRole('button', { name: 'Close toast' });
+  await expect(close).toBeVisible();
+  const goToMessage = async () => {
+    await lastFilter.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+  };
+
+  // The message is the last thing on the page. After it, Tab starts again at the top.
+  await goToMessage();
+  await page.keyboard.press('Tab');
+  await expect(lastFilter).not.toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: /^Theme/ })).toBeFocused();
+
+  await goToMessage();
+  await page.keyboard.press('Enter');
+  await expect(close).toHaveCount(0);
+  await expect(lastFilter).toBeFocused();
 });

@@ -86,10 +86,9 @@ All checks ran in Chromium on the built app.
 
 ## Remark on messages
 
-A message that stays until it is closed, such as the one about a board that could not be read, sits at the end of
-the page. While it is open, Tab goes from the message back to the control before it, and does not leave the page.
-Shift and Tab leads away from it, and Enter on its close button removes it, so 2.1.2 is met. It is still a nuisance,
-and is followed up in TAS-92.
+During the audit, Tab could not go past a message that stays until it is closed. It went back to the control before
+it. Shift and Tab led away from it, and Enter on its close button removed it, so 2.1.2 was met. TAS-92 fixed it: Tab
+now leaves a message as it leaves any other control.
 
 ## Still to check
 
