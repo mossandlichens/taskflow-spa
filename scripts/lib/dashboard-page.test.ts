@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { expect, test } from 'vitest';
@@ -36,7 +37,14 @@ test('names the result and links to the run and its commit', () => {
   expect(text).toContain('All end-to-end tests passed');
   expect(text).toContain('https://github.com/mossandlichens/taskflow-spa/actions/runs/1007"');
   expect(text).toContain(`/commit/${info.commit}"`);
-  expect(text).toContain('9 Jun 2026, 12:00 (Berlin)');
+});
+
+test('allows only the script that shows times in the time zone of the reader', () => {
+  const text = page(finished(passed));
+  expect(text).toContain('<time datetime="2026-06-09T10:00:00Z">9 Jun 2026, 10:00 UTC</time>');
+  const script = /<script>([\s\S]*)<\/script>/.exec(text)?.[1] ?? '';
+  const hash = createHash('sha256').update(script).digest('base64');
+  expect(text).toContain(`script-src 'sha256-${hash}'`);
 });
 
 test('shows a title as text, never as HTML or as a table column', () => {
