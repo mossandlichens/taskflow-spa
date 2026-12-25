@@ -20,7 +20,11 @@ export default mergeConfig(
         },
         {
           extends: true,
-          test: { name: 'scripts', include: ['scripts/**/*.test.ts'], environment: 'node' },
+          test: {
+            name: 'scripts',
+            include: ['scripts/**/*.test.ts', '.claude/hooks/*.test.ts'],
+            environment: 'node',
+          },
         },
       ],
     },
