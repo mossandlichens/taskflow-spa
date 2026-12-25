@@ -123,6 +123,7 @@ test('E2E-07 creates, edits and deletes a task by keyboard', async ({ page }) =>
     throw new Error(`Tab never reaches ${name}.`);
   };
 
+  await expect(newTask).toBeVisible();
   await pressUntilFocused('New task');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Title')).toBeFocused();
@@ -169,4 +170,24 @@ test('E2E-07 returns the focus to the card when an edit is cancelled', async ({ 
   await expect(page.getByRole('button', { name: 'Task 1', exact: true })).toBeFocused();
   await createTask(page, 'Task 2');
   await expect(titlesIn(page, 'todo')).toHaveText(['Task 2', 'Task 1']);
+});
+
+test('E2E-07 keeps the focus in the form when a message had it', async ({ page }) => {
+  await openBoard(page, buildBoard({ todo: [buildTask(1), buildTask(2)] }));
+  await openTask(page, 'Task 1');
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('button', { name: 'Delete task' }).click();
+  const card = page.getByRole('button', { name: 'Task 2', exact: true });
+  await expect(card).toBeFocused();
+  const message = page.getByRole('listitem').filter({ hasText: 'Task deleted.' });
+  await expect(message).toBeVisible();
+
+  // A quick Tab can reach the message just before the form takes the focus.
+  await message.evaluate((element) => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.click();
+    element.focus();
+  });
+
+  await expect(page.getByLabel('Title')).toHaveValue('Task 2');
+  await expect(page.getByLabel('Title')).toBeFocused();
 });
