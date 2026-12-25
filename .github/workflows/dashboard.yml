@@ -1,4 +1,4 @@
-name: Test dashboard
+name: E2E Dashboard
 
 # Publishes the results of the end-to-end tests after each run of the checks on main, also when they fail.
 # It is a workflow of its own, so that a problem here never changes the result of the checks.

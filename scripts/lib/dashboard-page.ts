@@ -212,7 +212,7 @@ export function dashboardPage({ history, repository, tokens, style }: Dashboard)
         http-equiv="Content-Security-Policy"
         content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${scriptHash}'; img-src data:"
       />
-      <title>${words[outcome].word}: TaskFlow end-to-end tests</title>
+      <title>${words[outcome].word}: TaskFlow E2E Dashboard</title>
       <link rel="icon" href="data:," />
       <style>
         ${{ html: tokens + style }}
@@ -221,11 +221,11 @@ export function dashboardPage({ history, repository, tokens, style }: Dashboard)
     <body>
       <main>
         <header>
-          <p class="muted">TaskFlow end-to-end tests</p>
-          <h1>
+          <h1>TaskFlow E2E Dashboard</h1>
+          <h2>
             <span class="sign ${outcome}" aria-hidden="true">${words[outcome].sign}</span>
             ${headlines[outcome]}
-          </h1>
+          </h2>
           <p>
             <a href="${linkTo.run(latest)}">Run ${latest.number}</a> on
             ${formatDate(latest.startedAt)}, for commit
