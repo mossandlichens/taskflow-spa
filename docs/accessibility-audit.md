@@ -93,7 +93,7 @@ and is followed up in TAS-92.
 
 ## Still to check
 
-These need a person or a device:
+These need a person or a device. TAS-51 covers the phone, and TAS-93 the rest:
 
 - **A real screen reader**, such as VoiceOver, NVDA or TalkBack: that names, errors, messages and card moves are
   read out well (1.3.1, 3.3.1, 4.1.2, 4.1.3).
