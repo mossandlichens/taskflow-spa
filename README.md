@@ -28,7 +28,22 @@ npm run dev
 The first visit shows sample tasks. They are saved with the first change.
 
 To build the app, run `npm run build`. The `dist` folder can be put on any static web host. It has to be at
-the root of its address.
+the root of its address. For another path, set `PUBLIC_BASE` when you build, such as
+`PUBLIC_BASE=/taskflow/ npm run build`.
+
+## Run it with Docker
+
+The image serves the app under `/taskflow/` with nginx on port 80.
+
+```sh
+docker build --tag taskflow .
+docker run --rm --publish 8080:80 taskflow   # then open http://localhost:8080/taskflow/
+npm run check:image -- taskflow              # tests the image in a browser
+```
+
+The release workflow publishes it as `ghcr.io/mossandlichens/taskflow`, with the version number as its tag. On a
+server, send `/taskflow` to port 80 of the container. The proxy may remove `/taskflow` from the address or leave
+it in place, both work.
 
 ## Move a card by keyboard
 

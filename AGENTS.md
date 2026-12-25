@@ -19,6 +19,7 @@ React 19, TypeScript 6, Vite 8, Tailwind CSS 4, shadcn on Base UI, Zustand, Zod 
 | Check the specs                              | `npm run check:specs`                    |
 | Check that every scenario names its tests    | `npm run check:scenarios`                |
 | Compare the last test results with the specs | `npm run check:tests`                    |
+| Test a built Docker image                    | `npm run check:image -- taskflow`        |
 
 Node 22.22.2 or later in the 22 line, or 24.15 or later in the 24 line. If Chromium is installed
 already, set `PLAYWRIGHT_CHROMIUM_PATH` to use it. Otherwise run `npx playwright install chromium`.
@@ -51,7 +52,8 @@ src/test/             Test setup and builders
 e2e/                  Playwright tests, one file for each feature
 docs/screenshots/     Pictures shown in pull requests and the README
 openspec/             What the app does now, and changes that are agreed but not finished
-scripts/              Checks that link specs, tests, commits and issues
+scripts/              Checks that link specs, tests, commits and issues, and test the Docker image
+docker/               Settings of the web server in the Docker image
 ```
 
 - `app` may use `features`, and both may use `components` and `lib`. Never the other way round.
