@@ -45,7 +45,8 @@ interface DueLabelProps {
 const dueLook = {
   overdue: 'font-medium text-destructive',
   today: 'font-medium',
-  dated: 'text-muted-foreground group-data-target/column:text-foreground',
+  dated:
+    'text-muted-foreground group-has-[h3_:hover]/card:text-foreground group-data-target/column:text-foreground',
 } as const satisfies Record<DueLabelProps['state'], string>;
 
 function dueText({ dueDate, state, today }: DueLabelProps): string {
@@ -88,7 +89,7 @@ export function TaskCard({ task, status, today, title, handle, look }: TaskCardP
           <h3>{title}</h3>
         </CardTitle>
         {description !== '' && (
-          <CardDescription className="line-clamp-2 wrap-anywhere group-data-target/column:text-foreground">
+          <CardDescription className="line-clamp-2 wrap-anywhere group-has-[h3_:hover]/card:text-foreground group-data-target/column:text-foreground">
             {description}
           </CardDescription>
         )}

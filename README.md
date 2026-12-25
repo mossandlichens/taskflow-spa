@@ -73,6 +73,9 @@ npm run test:e2e                  # end-to-end tests on the built app
 [`openspec/specs`](openspec/specs) describes what the app does, as scenarios. Each scenario names the tests that
 prove it, and a check compares the two.
 
+The app is audited against WCAG 2.1 AA. [`docs/accessibility-audit.md`](docs/accessibility-audit.md) has the result
+for each criterion.
+
 ## Limits
 
 - The board lives in one browser on one device. Clearing the browser's data deletes it.

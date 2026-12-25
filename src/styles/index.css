@@ -129,8 +129,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* On a phone the column buttons stay at the top. Nothing scrolled to may end up behind them. */
   html {
-    @apply font-sans scheme-light;
+    @apply font-sans scheme-light max-md:scroll-pt-16;
   }
   /* The browser draws the date picker and the scrollbars, so it has to know the theme too. */
   html.dark {

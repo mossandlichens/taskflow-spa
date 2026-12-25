@@ -42,7 +42,7 @@ export function BoardColumn({
       ref={setNodeRef}
       aria-labelledby={columnHeadingId(status)}
       data-target={isTarget || undefined}
-      className="group/column flex min-h-40 min-w-0 scroll-mt-16 flex-col gap-3 rounded-xl bg-muted/50 p-3 data-target:bg-accent"
+      className="group/column flex min-h-40 min-w-0 flex-col gap-3 rounded-xl bg-muted/50 p-3 data-target:bg-accent"
     >
       <div className="flex items-center gap-2">
         <Icon
