@@ -18,15 +18,15 @@ in the Confluence space `TASKFLOW`. Read it first: it is the source, and this sk
 
 ## When something happens
 
-| Moment                                 | Status                  | Comment                                           |
-| -------------------------------------- | ----------------------- | ------------------------------------------------- |
-| Work starts, before the first edit     | In Progress             | Started                                           |
-| The approach or scope changes          | No change               | Changed                                           |
-| Work cannot continue                   | No change, flag added   | Blocked                                           |
-| The blocker is gone                    | No change, flag removed | Unblocked, in one line                            |
-| The work is pushed and its checks pass | In Review               | Ready for review, with a screenshot               |
-| Checks or review send it back          | In Progress             | Changed                                           |
-| The pull request merges                | Done                    | Done, with a new screenshot if the result changed |
+| Moment                                 | Status                  | Comment                                                          |
+| -------------------------------------- | ----------------------- | ---------------------------------------------------------------- |
+| Work starts, before the first edit     | In Progress             | Started                                                          |
+| The approach or scope changes          | No change               | Changed                                                          |
+| Work cannot continue                   | No change, flag added   | Blocked                                                          |
+| The blocker is gone                    | No change, flag removed | Unblocked, in one line                                           |
+| The work is pushed and its checks pass | In Review               | Ready for review, with a screenshot here and in the pull request |
+| Checks or review send it back          | In Progress             | Changed                                                          |
+| The pull request merges                | Done                    | Done, with a new screenshot if the result changed                |
 
 1. Find the issue. If there is none, create it from the template, with its epic, assignee, labels,
    release, dates and a link to its Confluence page.
@@ -51,7 +51,8 @@ An issue does not move to Done without one.
 - **A bug:** the same place before and after the fix.
 - Only made-up tasks may be visible. No names, email addresses, keys or other browser tabs.
 - Name the file by its key and content, such as `TAS-33-delete-confirmation.png`.
-- Keep it out of the repository. Say in one sentence what it shows, for people who cannot see it.
+- Use the file from `docs/screenshots/` when the pull request shows the same thing. Say in one sentence
+  what it shows, for people who cannot see it.
 
 To put it in the comment:
 

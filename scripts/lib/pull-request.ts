@@ -41,6 +41,11 @@ export function checkPullRequest(pullRequest: PullRequest): string[] {
   if (!/\bTAS-\d+\b/.test(`${title}\n${visibleBody}`)) {
     problems.push('Name the Jira issues, such as TAS-12.');
   }
+  if (!/!\[[^\]]*\w[^\]]*\]\(https:\/\/\S+\)/.test(visibleBody)) {
+    problems.push(
+      'Add a screenshot, with words that say what it shows: ![The board](https://...).',
+    );
+  }
   if (creditsATool(`${title}\n${body}`)) problems.push('Remove the line that credits a tool.');
 
   const names = /^Spec:[ \t]*(\S.*)$/m.exec(visibleBody)?.[1]?.split(',') ?? [];

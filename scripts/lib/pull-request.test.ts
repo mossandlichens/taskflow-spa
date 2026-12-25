@@ -2,12 +2,16 @@ import { expect, test } from 'vitest';
 
 import { checkPullRequest, type PullRequest } from './pull-request.ts';
 
+const screenshot = '![The delete dialog](https://example.com/dialog.png)';
 const specs = new Map([['tasks/spec.md', '#### Scenario: Cancelling keeps the task (CT-07)']]);
 
-function problemsWith(changes: Partial<PullRequest>) {
+function problemsWith(
+  { body = 'Spec: add-board', ...changes }: Partial<PullRequest>,
+  picture = screenshot,
+) {
   return checkPullRequest({
     title: 'feat: ask before deleting a task (TAS-33)',
-    body: 'Spec: add-board',
+    body: `${body}\n\n${picture}`,
     changedFiles: ['src/features/tasks/delete-dialog.tsx'],
     agreedSpecs: (change) => (change === 'add-board' ? specs : new Map()),
     specsHere: () => specs,
@@ -42,4 +46,12 @@ test.each<[string, Partial<PullRequest>]>([
   ['current specs edited by hand', { changedFiles: ['openspec/specs/tasks/spec.md'], body: '' }],
 ])('refuses %s', (_name, changes) => {
   expect(problemsWith(changes)).toHaveLength(1);
+});
+
+test.each([
+  ['no screenshot', ''],
+  ['a screenshot with no description', '![](https://example.com/dialog.png)'],
+  ['a screenshot hidden in a comment', `<!-- ${screenshot} -->`],
+])('refuses %s', (_name, picture) => {
+  expect(problemsWith({}, picture)).toHaveLength(1);
 });

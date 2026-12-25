@@ -49,6 +49,7 @@ src/lib/              Safe storage, dates and other shared helpers
 src/styles/           Tailwind entry file and theme tokens
 src/test/             Test setup and builders
 e2e/                  Playwright tests, one file for each feature
+docs/screenshots/     Pictures shown in pull requests and the README
 openspec/             What the app does now, and changes that are agreed but not finished
 scripts/              Checks that link specs, tests, commits and issues
 ```
@@ -102,6 +103,8 @@ Standards for each area are in `.claude/rules/`. Read the ones that match the fi
   If a tool adds such a line to a pull request description, a workflow removes it.
 - Branches look like `feature/TAS-33-delete-a-task`. The type is `feature`, `task`, `bug` or `chore`, and
   never the name of a tool.
+- **Every pull request has a screenshot** in its description: the running app, or the passing checks when
+  nothing is on screen. A check refuses one without. The files live in `docs/screenshots/`.
 - A pull request names its issues. If it changes app code, it also has a line `Spec: name-of-the-change`,
   or `No spec needed: ` with the reason.
 - This repository is public. Write issue keys here, never text from Jira or Confluence.
