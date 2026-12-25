@@ -1,0 +1,66 @@
+name: Release
+
+# Only a person starts this, from the Actions tab. It does not publish the app at a web address.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The new version, such as 1.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ready:
+    name: Ready to release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/check-release.ts
+        env:
+          VERSION: ${{ inputs.version }}
+
+  checks:
+    name: Checks
+    needs: ready
+    uses: ./.github/workflows/checks.yml
+
+  release:
+    name: Create the release
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pack the built app
+        run: cd dist && zip -r "../taskflow-$VERSION.zip" .
+        env:
+          VERSION: ${{ inputs.version }}
+      - name: Create the version, its notes and the download
+        run: gh release create "v$VERSION" "taskflow-$VERSION.zip" --target "$GITHUB_SHA" --title "TaskFlow $VERSION" --generate-notes
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
