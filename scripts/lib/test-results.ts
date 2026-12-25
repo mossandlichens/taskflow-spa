@@ -31,13 +31,29 @@ export function readVitestResults(report: unknown): TestResult[] {
     );
 }
 
+/** A test with the time of its last try. A test that was stopped half-way has no result to trust. */
+export interface TimedResult extends TestResult {
+  milliseconds: number;
+  interrupted: boolean;
+}
+
+interface PlaywrightTest {
+  status: string;
+  results: { status?: string | undefined; duration: number }[];
+}
+
 interface PlaywrightSuite {
-  specs: { title: string; tests: { status: string }[] }[];
+  specs: { title: string; tests: PlaywrightTest[] }[];
   suites?: PlaywrightSuite[] | undefined;
 }
 
+const playwrightTest = z.object({
+  status: z.string(),
+  results: z.array(z.object({ status: z.string().optional(), duration: z.number() })).default([]),
+});
+
 const playwrightSuite: z.ZodType<PlaywrightSuite> = z.object({
-  specs: z.array(z.object({ title: z.string(), tests: z.array(z.object({ status: z.string() })) })),
+  specs: z.array(z.object({ title: z.string(), tests: z.array(playwrightTest) })),
   get suites() {
     return z.array(playwrightSuite).optional();
   },
@@ -52,14 +68,23 @@ const playwrightStatus: Record<string, TestStatus> = {
   skipped: 'skipped',
 };
 
-export function readPlaywrightResults(report: unknown): TestResult[] {
-  const readSuite = ({ specs, suites = [] }: PlaywrightSuite): TestResult[] => [
+export function readTimedResults(report: unknown): TimedResult[] {
+  const readSuite = ({ specs, suites = [] }: PlaywrightSuite): TimedResult[] => [
     ...specs.flatMap(({ title, tests }) =>
-      tests.map(({ status }) => ({ name: title, status: playwrightStatus[status] ?? 'failed' })),
+      tests.map(({ status, results }) => ({
+        name: title,
+        status: playwrightStatus[status] ?? 'failed',
+        milliseconds: results.at(-1)?.duration ?? 0,
+        interrupted: results.at(-1)?.status === 'interrupted',
+      })),
     ),
     ...suites.flatMap(readSuite),
   ];
   return playwrightReport.parse(report).suites.flatMap(readSuite);
+}
+
+export function readPlaywrightResults(report: unknown): TestResult[] {
+  return readTimedResults(report).map(({ name, status }) => ({ name, status }));
 }
 
 /** SETUP tests check the tools themselves, so no scenario mentions them. */

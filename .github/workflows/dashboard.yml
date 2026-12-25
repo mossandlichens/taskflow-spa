@@ -1,0 +1,92 @@
+name: Test dashboard
+
+# Publishes the results of the end-to-end tests after each run of the checks on main, also when they fail.
+# It is a workflow of its own, so that a problem here never changes the result of the checks.
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One at a time, because each run adds to the history that the last one saved.
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the dashboard
+    # A pull request from a branch called main in a fork must not get in here.
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Get the results and the earlier runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          STARTED: ${{ github.event.workflow_run.run_started_at }}
+        run: |
+          mkdir -p dashboard/input
+          download() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$1.zip"
+            unzip -o "$RUNNER_TEMP/$1.zip" -d dashboard/input
+          }
+
+          # When a run is started again, results from before that are not its results.
+          results="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?name=end-to-end-results" \
+            --jq "[.artifacts[] | select(.created_at >= \"$STARTED\")] | max_by(.created_at).id // empty")"
+          if [ -n "$results" ]; then download "$results"; else echo "The run stopped before it had results."; fi
+
+          # Only this workflow on main may write the history, never a pull request.
+          history="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=dashboard-history&per_page=100" \
+            --jq "[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == \"main\"
+              and .workflow_run.head_repository_id == .workflow_run.repository_id)] | max_by(.created_at).id // empty")"
+          if [ -n "$history" ]; then download "$history"; else echo "There is no history yet."; fi
+      - name: Build the page
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          RUN_STARTED_AT: ${{ github.event.workflow_run.run_started_at }}
+          RUN_COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/build-dashboard.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dashboard-history
+          path: dashboard/history.json
+          overwrite: true
+          retention-days: 90
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dashboard/site
+
+  publish:
+    name: Publish the dashboard
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
