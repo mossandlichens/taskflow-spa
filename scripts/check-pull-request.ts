@@ -1,9 +1,15 @@
-// Checks what a pull request says about itself. GitHub passes the title and body as variables.
+// Checks what a pull request says about itself. GitHub passes the title, body and branch as variables.
+import { checkBranchName } from './lib/branch.ts';
 import { checkPullRequest, type Files } from './lib/pull-request.ts';
 import { git, lines, markdownAt } from './lib/git.ts';
 import { report } from './lib/report.ts';
 
-const { PR_TITLE: title = '', PR_BODY: body = '', BASE_REF: base = 'origin/main' } = process.env;
+const {
+  PR_TITLE: title = '',
+  PR_BODY: body = '',
+  HEAD_REF: branch = '',
+  BASE_REF: base = 'origin/main',
+} = process.env;
 
 function specsHere(change: string): Files {
   const open = markdownAt('HEAD', `openspec/changes/${change}/specs`);
@@ -20,4 +26,7 @@ const problems = checkPullRequest({
   agreedSpecs: (change) => markdownAt(base, `openspec/changes/${change}/specs`),
   specsHere,
 });
-report(problems, 'The pull request names its issues and its agreed specs');
+report(
+  [...checkBranchName(branch), ...problems],
+  'The branch, the issues and the agreed specs are named',
+);

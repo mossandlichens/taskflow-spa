@@ -30,7 +30,8 @@ in the Confluence space `TASKFLOW`. Read it first: it is the source, and this sk
 
 1. Find the issue. If there is none, create it from the template, with its epic, assignee, labels,
    release, dates and a link to its Confluence page.
-2. Move it and comment, using the wording of the template.
+2. Move it and comment, using the wording of the template. Name the branch after the issue, such as
+   `feature/TAS-33-delete-a-task`.
 3. Update everything it affects **in the same step**:
    - the epic, when this is its first issue to start or its last to finish
    - the start or due date, when the work does not match it, and with it the epic and the page "Delivery
