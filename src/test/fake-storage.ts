@@ -23,6 +23,7 @@ function check(failure: Failure): void {
 export function fakeStorage(saved: Record<string, string> = {}): FakeStorage {
   const entries = new Map(Object.entries(saved));
   let failure: Failure = 'none';
+  const original: unknown = Reflect.get(window, 'localStorage');
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => {
       // Full storage can still be read.
@@ -35,7 +36,7 @@ export function fakeStorage(saved: Record<string, string> = {}): FakeStorage {
     },
   });
   onTestFinished(() => {
-    vi.unstubAllGlobals();
+    vi.stubGlobal('localStorage', original);
   });
   return {
     entries,
