@@ -1,0 +1,8 @@
+#!/bin/sh
+# Checks every commit that GitHub does not have yet.
+status=0
+while read -r _ local_sha _ _; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  node scripts/check-commits.ts "origin/main..$local_sha" || status=1
+done
+exit $status

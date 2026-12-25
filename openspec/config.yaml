@@ -1,0 +1,41 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  TaskFlow is a browser-only Kanban board. There is no server, no account and no network request.
+  All data stays in the browser's local storage.
+  AGENTS.md holds the rules that always apply, and .claude/rules holds the standards for each area.
+  Read the ones for the files a change will touch before you write its design.
+  The design system is shadcn on Base UI with its own tokens. Do not add custom tokens or colours.
+  The repository is public. Do not copy text from Jira or Confluence into it, and use only made-up
+  tasks as examples.
+  Out of scope: accounts, syncing between devices, custom columns, subtasks and attachments.
+
+rules:
+  proposal:
+    - Say why the change is wanted and what is out of scope, in under 500 words.
+    - Name the Jira epic or issue by its key only, such as TAS-12.
+  specs:
+    - Describe what a user can see or do, never how the code does it.
+    - Use one SHALL sentence for each requirement, followed by at least one scenario.
+    - End every scenario title with the IDs of the tests that prove it, such as (CT-07, E2E-06).
+    - Use UT for unit, CT for component and E2E for end-to-end tests. Never reuse an ID.
+    - Cover what happens when something goes wrong, and keyboard and phone use where they apply.
+  design:
+    - Follow the design patterns in order. Start with the schema, then the pure rules, then the store,
+      then the interface.
+    - If a new pattern or dependency is needed, give the reason and the alternative.
+  tasks:
+    - Name the Jira issue at the end of every task, such as (TAS-12).
+    - Write the tests in the same task as the code they check.
+    - Finish with a task that runs the check-change skill.
+
+operations:
+  apply:
+    guidance:
+      - Work only on a change whose specs are already on main.
+      - If a spec turns out to be wrong, stop and agree the new text first in its own pull request.
+  archive:
+    guidance:
+      - Archive only when every scenario has a passing test with its ID.
+      - Write a real Purpose for each new spec. The placeholder fails the strict check.

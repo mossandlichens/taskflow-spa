@@ -1,0 +1,7 @@
+dist/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+# Installed by OpenSpec, and replaced when it is updated.
+.agents/skills/openspec*/
