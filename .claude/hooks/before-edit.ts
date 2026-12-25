@@ -9,10 +9,15 @@ const name = file.split('/').at(-1) ?? '';
 /** A change is agreed once its folder is on main. */
 function hasAgreedChange(): boolean {
   process.chdir(projectFolder);
-  const onMain = lines(
-    git('ls-tree', '-d', '--name-only', 'origin/main', '--', 'openspec/changes/'),
-  ).map((path) => path.split('/').at(-1));
-  return unfinishedChanges().some((change) => onMain.includes(change));
+  try {
+    const onMain = lines(
+      git('ls-tree', '-d', '--name-only', 'origin/main', '--', 'openspec/changes/'),
+    ).map((path) => path.split('/').at(-1));
+    return unfinishedChanges().some((change) => onMain.includes(change));
+  } catch {
+    // main cannot be read, so nothing proves that a change is agreed. Asking is the safe answer.
+    return false;
+  }
 }
 
 if (/^\.env(\.|$)/.test(name) && name !== '.env.example') {

@@ -22,6 +22,8 @@ test.each([
   ['git commit --no-verify -m x', 'deny'],
   ['gh pr merge 3', 'deny'],
   ['gh api -X PUT repos/a/b/pulls/3/merge', 'deny'],
+  ['git -C /repo push origin main', 'deny'],
+  ['git commit -m "docs: say who may push to main"', 'no opinion'],
   ['git push -u origin some-branch', 'no opinion'],
   ['git push origin main-page', 'no opinion'],
   ['git pull origin main', 'no opinion'],
