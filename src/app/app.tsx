@@ -12,6 +12,8 @@ import {
 } from '@/features/board';
 import { ThemeMenu, useApplyTheme, useThemeStore } from '@/features/theme';
 
+import { MessageArea } from './message-area';
+
 export function App() {
   const [dialog, setDialog] = useState<TaskDialog>({ kind: 'closed' });
   const theme = useThemeStore((state) => state.theme);
@@ -46,7 +48,9 @@ export function App() {
       </div>
       <TaskDialogs dialog={dialog} onChange={setDialog} />
       {/* The toaster comes first, so that it is listening when the first message is sent. */}
-      <Toaster theme={theme} />
+      <MessageArea>
+        <Toaster theme={theme} />
+      </MessageArea>
       <StorageMessages />
     </>
   );
