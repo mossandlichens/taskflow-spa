@@ -65,7 +65,7 @@ test('E2E-13 changes nothing when a drag is given up', async ({ page }) => {
   await dragTo(page, await centreOfColumn(page, 'done'));
   await dragTo(page, await centreOf(page.getByRole('heading', { name: 'TaskFlow' })));
   await expect(announcement(page)).toHaveText('Task 1 is not over a column.');
-  await page.mouse.up();
+  await drop(page, 'Task 1');
   await expect(announcement(page)).toHaveText('Move cancelled. Task 1 is back where it was.');
   await expectColumns(page, smallColumns);
 
