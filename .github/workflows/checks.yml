@@ -65,6 +65,13 @@ jobs:
       - name: Compare the results with the specs
         run: npm run check:tests
         if: ${{ !cancelled() }}
+      - name: Build the Docker image
+        id: image
+        run: docker build --tag taskflow .
+        if: ${{ !cancelled() }}
+      - name: Use the app in the Docker image
+        run: npm run check:image -- taskflow
+        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}
         with:

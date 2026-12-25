@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "prepare": "git config core.hooksPath .githooks || true",
+    "check:image": "node scripts/check-image.ts",
     "check:scenarios": "node scripts/check-scenarios.ts",
     "check:tests": "node scripts/check-test-results.ts",
     "check:specs": "OPENSPEC_TELEMETRY=0 openspec validate --all --strict"

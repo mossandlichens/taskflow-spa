@@ -1,6 +1,7 @@
 name: Release
 
-# Only a person starts this, from the Actions tab. It does not publish the app at a web address.
+# Only a person starts this, from the Actions tab. It publishes a Docker image and a download. Starting the
+# image on the server is a separate step, also for a person.
 on:
   workflow_dispatch:
     inputs:
@@ -38,9 +39,39 @@ jobs:
     needs: ready
     uses: ./.github/workflows/checks.yml
 
+  image:
+    name: Publish the Docker image
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/mossandlichens/taskflow:${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: docker build --tag "$IMAGE" .
+      # The very image that is published has to pass.
+      - run: npm run check:image -- "$IMAGE"
+      - name: Publish it
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   release:
     name: Create the release
-    needs: checks
+    needs: image
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
