@@ -67,7 +67,7 @@ Every pull request shows its result, and a check refuses one that does not.
   phone and desktop for layout work.
 - **Nothing on screen:** the checks or tests that prove it works.
 - Use made-up tasks only. No names, email addresses, keys or other browser tabs.
-- One to three pictures are enough. Save them as `docs/screenshots/TAS-33-delete-confirmation.png`, named by
+- One or two pictures are enough. Save them as `docs/screenshots/TAS-33-delete-confirmation.png`, named by
   issue and content, and commit them. The same files go on the Jira issues.
 - Link each one by its commit, so that the picture stays when the branch is deleted:
   `![What it shows](https://github.com/mossandlichens/taskflow-spa/blob/COMMIT/docs/screenshots/NAME.png?raw=true)`
@@ -80,7 +80,7 @@ fixed, and what is still open or was not checked. If you fixed anything, go back
 
 Then read the description again on GitHub:
 
-- The pictures load.
+- The pictures load, and none was turned into plain text when the description was saved.
 - No line credits a tool. Some tools add one by themselves each time the description is saved. The "Clean
   the description" job removes it, so wait for that job before you read.
 - The branch is named after its issue, such as `feature/TAS-33-delete-a-task`.
