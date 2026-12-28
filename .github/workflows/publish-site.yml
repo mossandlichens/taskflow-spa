@@ -1,0 +1,82 @@
+name: Publish site
+
+# Puts the app at the top of the GitHub Pages site, and the E2E Dashboard in its folder e2e. Each publish
+# replaces the whole site, so only this workflow may publish, and it always publishes both.
+on:
+  workflow_run:
+    workflows: [Publish E2E]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    # Publish E2E skips runs that are not a push to main. When it fails, the last dashboard stays.
+    if: github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      # When the checks fail, the app stays at the last commit that passed them.
+      - name: Find the newest commit on main that passed the checks
+        id: passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?branch=main&event=push&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion == "success")] | max_by(.run_number).head_sha // empty')"
+          if [ -z "$commit" ]; then echo "::error::No commit on main has passed the checks."; exit 1; fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.passed.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the app
+        run: PUBLIC_BASE="/${GITHUB_REPOSITORY#*/}/" npx vite build
+      - name: Add the newest E2E Dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only a dashboard that was built on main, never one from a pull request.
+          dashboard="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=e2e-dashboard&per_page=100" \
+            --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main"
+              and .workflow_run.head_repository_id == .workflow_run.repository_id)] | max_by(.created_at).id // empty')"
+          if [ -z "$dashboard" ]; then echo "::error::There is no E2E Dashboard to publish."; exit 1; fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$dashboard/zip" > "$RUNNER_TEMP/dashboard.zip"
+          unzip "$RUNNER_TEMP/dashboard.zip" -d dist/e2e
+      - name: Send visitors of the old address /app/ to the app
+        run: |
+          mkdir dist/app
+          echo '<!doctype html><title>TaskFlow</title><meta http-equiv="refresh" content="0; url=../"><a href="../">Open TaskFlow</a>' > dist/app/index.html
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  publish:
+    name: Publish the site
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
