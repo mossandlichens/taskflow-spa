@@ -3,6 +3,9 @@
 A single-page Kanban board that runs entirely in the browser. There is no server, no account and no network
 request. All data stays on the user's device.
 
+**[Open TaskFlow](https://mossandlichens.github.io/taskflow-spa/app/)**. It is the newest version on `main` that
+passed its checks.
+
 ![The TaskFlow board with sample tasks in To Do, In Progress and Done](docs/screenshots/TAS-28-board.png)
 
 ## What it does
