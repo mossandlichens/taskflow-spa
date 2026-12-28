@@ -3,7 +3,7 @@
 A single-page Kanban board that runs entirely in the browser. There is no server, no account and no network
 request. All data stays on the user's device.
 
-**[Open TaskFlow](https://mossandlichens.github.io/taskflow-spa/app/)**. It is the newest version on `main` that
+**[Open TaskFlow](https://mossandlichens.github.io/taskflow-spa/)**. It is the newest version on `main` that
 passed its checks.
 
 ![The TaskFlow board with sample tasks in To Do, In Progress and Done](docs/screenshots/TAS-28-board.png)
@@ -91,7 +91,7 @@ npm run test:e2e                  # end-to-end tests on the built app
 [`openspec/specs`](openspec/specs) describes what the app does, as scenarios. Each scenario names the tests that
 prove it, and a check compares the two.
 
-The [E2E Dashboard](https://mossandlichens.github.io/taskflow-spa/) shows the end-to-end results of the latest run
+The [E2E Dashboard](https://mossandlichens.github.io/taskflow-spa/e2e/) shows the end-to-end results of the latest run
 on `main` and the trend of the last 20 runs. Each pull request shows its own results on the page of its run.
 
 The app is audited against WCAG 2.1 AA. [`docs/accessibility-audit.md`](docs/accessibility-audit.md) has the result
